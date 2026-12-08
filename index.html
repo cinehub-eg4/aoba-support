@@ -351,6 +351,7 @@ document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
 /* ================= conversation ================= */
 async function openConv(t){
   cur=t;pendingAtt=null;
+  try{history.pushState({v:'conv'},'');}catch(e){}
   $('#listView').classList.add('hidden');$('#convView').classList.remove('hidden');
   $('#convName').textContent=t.display_name||t.username||'مستخدم';
   $('#convMeta').textContent='@'+(t.username||'user');
@@ -359,7 +360,12 @@ async function openConv(t){
   renderStatusActions();renderClosedState();
   $('#msgs').innerHTML='';await loadMsgs();loadThreads(true);
 }
-$('#backBtn').onclick=()=>{cur=null;$('#convView').classList.add('hidden');$('#listView').classList.remove('hidden');loadThreads();};
+$('#backBtn').onclick=()=>{history.back();};
+window.addEventListener('popstate',()=>{
+  if(!$('#convView').classList.contains('hidden')){
+    cur=null;$('#convView').classList.add('hidden');$('#listView').classList.remove('hidden');loadThreads();
+  }
+});
 
 function renderStatusActions(){
   const box=$('#statusActions');box.innerHTML='';
