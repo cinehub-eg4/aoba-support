@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#15123A">
+<title>Aoba | الدعم</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+@font-face{font-family:'Tajawal';src:url('fonts/Tajawal-Regular.ttf');font-weight:400}
+@font-face{font-family:'Tajawal';src:url('fonts/Tajawal-Bold.ttf');font-weight:700}
+@font-face{font-family:'Tajawal';src:url('fonts/Tajawal-ExtraBold.ttf');font-weight:800}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#15123A; --bg2:#1D1850; --card:#231D5E; --card2:#2A2370;
+  --rose:#F06A92; --rose-soft:#F2A0B8; --rose-deep:#C94A72;
+  --lav:#A0A2DA; --ink:#F4F2FF; --mut:#9D99C9; --ok:#4CD9A4; --warn:#FFC46B;
+  --line:rgba(160,162,218,.16);
+}
+html,body{height:100%}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;
+  background-image:linear-gradient(rgba(21,18,58,.88),rgba(21,18,58,.97)),url('assets/bg.webp');
+  background-size:cover;background-position:center}
+#app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative}
+.hidden{display:none!important}
+button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+input,textarea{font-family:inherit}
+
+/* ---------- splash ---------- */
+#splash{position:absolute;inset:0;background:var(--bg);z-index:60;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:18px;transition:opacity .5s}
+#splash img.logo{width:64%;max-width:300px;animation:pop .9s cubic-bezier(.2,1.4,.4,1) both}
+#splash .bar{width:120px;height:4px;border-radius:4px;background:var(--card);overflow:hidden}
+#splash .bar i{display:block;height:100%;width:40%;border-radius:4px;background:var(--rose);animation:slide 1.1s infinite ease-in-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes slide{0%{transform:translateX(140%)}100%{transform:translateX(-340%)}}
+#splash.fade{opacity:0;pointer-events:none}
+
+/* ---------- header ---------- */
+header{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 12px;
+  background:linear-gradient(180deg,rgba(21,18,58,.98),rgba(21,18,58,.85));border-bottom:1px solid var(--line);z-index:5}
+header .mark{width:42px;height:42px;border-radius:14px;background:var(--card2) center/80% no-repeat url('assets/foxshield57.webp');
+  box-shadow:0 4px 14px rgba(240,106,146,.18);flex:none}
+header .ttl{flex:1;min-width:0}
+header .ttl h1{font-size:19px;font-weight:800;line-height:1.2}
+header .ttl span{font-size:12px;color:var(--mut)}
+.hbtn{width:40px;height:40px;border-radius:13px;background:var(--card);display:flex;align-items:center;justify-content:center;
+  font-size:18px;transition:transform .15s,background .15s;flex:none;position:relative}
+.hbtn:active{transform:scale(.9);background:var(--card2)}
+.hbtn .dot{position:absolute;top:7px;left:7px;width:9px;height:9px;border-radius:50%;background:var(--rose);
+  border:2px solid var(--bg);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ---------- login ---------- */
+#login{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;gap:0;overflow-y:auto}
+#login img.shield{width:150px;margin-bottom:6px;filter:drop-shadow(0 10px 30px rgba(240,106,146,.25));animation:pop .8s .1s cubic-bezier(.2,1.4,.4,1) both}
+#login h2{font-size:26px;font-weight:800;margin:4px 0 2px}
+#login p.sub{color:var(--mut);font-size:13.5px;margin-bottom:26px}
+.card{width:100%;background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);
+  border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12.5px;color:var(--lav);font-weight:700}
+.field input{background:rgba(21,18,58,.7);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;
+  color:var(--ink);font-size:15px;outline:none;transition:border .2s}
+.field input:focus{border-color:var(--rose)}
+.btn{background:linear-gradient(135deg,var(--rose),var(--rose-deep));color:#fff;font-weight:800;font-size:16px;
+  border-radius:15px;padding:14px;box-shadow:0 8px 22px rgba(240,106,146,.35);transition:transform .15s,filter .2s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{filter:grayscale(.6);opacity:.6}
+.btn.ghost{background:var(--card2);box-shadow:none;font-size:14px;padding:11px}
+#loginErr{color:var(--rose-soft);font-size:13px;min-height:18px;text-align:center}
+
+/* ---------- filter chips ---------- */
+#filters{display:flex;gap:8px;padding:12px 16px 4px;overflow-x:auto;scrollbar-width:none}
+#filters::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 15px;border-radius:20px;background:var(--card);color:var(--mut);font-size:13px;font-weight:700;
+  border:1px solid var(--line);transition:all .2s}
+.chip.on{background:linear-gradient(135deg,var(--rose),var(--rose-deep));color:#fff;border-color:transparent;
+  box-shadow:0 4px 14px rgba(240,106,146,.3)}
+.chip .n{opacity:.75;font-size:11.5px}
+
+/* ---------- threads ---------- */
+#threads{flex:1;overflow-y:auto;padding:10px 16px 90px;display:flex;flex-direction:column;gap:10px}
+.thread{background:linear-gradient(150deg,var(--card),rgba(29,24,80,.85));border:1px solid var(--line);border-radius:18px;
+  padding:13px 14px;display:flex;gap:12px;align-items:center;cursor:pointer;transition:transform .15s,border .2s;position:relative}
+.thread:active{transform:scale(.98)}
+.thread.unread{border-color:rgba(240,106,146,.45)}
+.thread .ava{width:46px;height:46px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:18px;background:linear-gradient(140deg,var(--card2),var(--bg2));color:var(--lav);
+  border:1px solid var(--line)}
+.thread.unread .ava{color:var(--rose);border-color:rgba(240,106,146,.4)}
+.thread .mid{flex:1;min-width:0}
+.thread .mid .nm{font-weight:800;font-size:15px;display:flex;align-items:center;gap:7px}
+.thread .mid .sub{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.thread .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.thread .tm{font-size:10.5px;color:var(--mut)}
+.st{font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:12px}
+.st.open{background:rgba(76,217,164,.14);color:var(--ok)}
+.st.answered{background:rgba(160,162,218,.16);color:var(--lav)}
+.st.closed{background:rgba(157,153,201,.12);color:var(--mut)}
+.cat{font-size:10px;color:var(--rose-soft);background:rgba(240,106,146,.12);padding:2px 8px;border-radius:10px;font-weight:700}
+.uread{position:absolute;top:-5px;right:-4px;min-width:20px;height:20px;border-radius:11px;background:var(--rose);
+  color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px;
+  box-shadow:0 3px 10px rgba(240,106,146,.5)}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--mut);padding:30px}
+.empty img{width:130px;opacity:.85}
+.empty b{color:var(--lav);font-size:16px}
+
+/* ---------- conversation ---------- */
+#convWrap{flex:1;display:flex;flex-direction:column;min-height:0}
+#convHead{padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(21,18,58,.85);display:flex;align-items:center;gap:10px}
+#convHead .info{flex:1;min-width:0}
+#convHead .info b{font-size:15px;display:block}
+#convHead .info span{font-size:12px;color:var(--mut)}
+#convHead .actions{display:flex;gap:8px}
+.abtn{font-size:11.5px;font-weight:800;padding:7px 13px;border-radius:13px;background:var(--card2);color:var(--lav);transition:transform .15s}
+.abtn:active{transform:scale(.93)}
+.abtn.close{color:var(--warn)}
+.abtn.reopen{color:var(--ok)}
+#msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:11px 14px;border-radius:18px;font-size:14.5px;line-height:1.55;word-break:break-word;
+  animation:rise .25s ease both;position:relative}
+@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.msg.user{align-self:flex-start;background:linear-gradient(150deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-bottom-left-radius:6px}
+.msg.sup{align-self:flex-end;background:linear-gradient(140deg,var(--rose),var(--rose-deep));color:#fff;
+  border-bottom-right-radius:6px;box-shadow:0 6px 18px rgba(240,106,146,.25)}
+.msg .who{font-size:10.5px;font-weight:800;opacity:.75;display:block;margin-bottom:3px}
+.msg .tm2{font-size:9.5px;opacity:.6;display:block;margin-top:5px;text-align:left;direction:ltr}
+.msg img.att{max-width:100%;border-radius:12px;margin-top:8px;display:block;cursor:pointer}
+#composer{display:flex;gap:9px;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 12px);
+  background:rgba(21,18,58,.92);border-top:1px solid var(--line);align-items:flex-end}
+#composer textarea{flex:1;background:var(--card);border:1.5px solid var(--line);border-radius:16px;color:var(--ink);
+  padding:12px 14px;font-size:14.5px;resize:none;outline:none;max-height:110px;line-height:1.4;transition:border .2s}
+#composer textarea:focus{border-color:var(--rose)}
+#sendBtn{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--rose),var(--rose-deep));
+  display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 16px rgba(240,106,146,.35);
+  transition:transform .15s}
+#sendBtn:active{transform:scale(.88)}
+#sendBtn svg{transform:scaleX(-1)}
+.closedNote{margin:0 16px calc(env(safe-area-inset-bottom,0px) + 14px);background:rgba(255,196,107,.1);border:1px solid rgba(255,196,107,.3);
+  color:var(--warn);font-size:13px;font-weight:700;text-align:center;padding:11px;border-radius:14px}
+
+/* ---------- toast / refresh ---------- */
+#toast{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--card2);border:1px solid var(--line);padding:11px 22px;border-radius:16px;font-size:13.5px;font-weight:700;
+  z-index:70;transition:transform .3s;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:86%}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#topProg{position:absolute;top:0;right:0;left:0;height:3px;z-index:20;display:none}
+#topProg i{display:block;height:100%;width:35%;background:var(--rose);animation:slide 1s infinite ease-in-out}
+.lightbox{position:fixed;inset:0;background:rgba(10,8,30,.94);z-index:80;display:flex;align-items:center;justify-content:center;padding:18px}
+.lightbox img{max-width:100%;max-height:100%;border-radius:14px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topProg"><i></i></div>
+
+  <div id="splash"><img class="logo" src="assets/logo.webp" alt="Aoba"><div class="bar"><i></i></div></div>
+
+  <!-- ============ LOGIN ============ -->
+  <section id="login" class="hidden">
+    <img class="shield" src="assets/foxshield57.webp" alt="">
+    <h2>دعم Aoba</h2>
+    <p class="sub">لوحة فريق الدعم — دخول المشرفين فقط</p>
+    <div class="card">
+      <div class="field"><label>البريد الإلكتروني</label><input id="em" type="email" dir="ltr" placeholder="name@mail.com" autocomplete="username"></div>
+      <div class="field"><label>كلمة السر</label><input id="pw" type="password" dir="ltr" placeholder="••••••••" autocomplete="current-password"></div>
+      <div id="loginErr"></div>
+      <button class="btn" id="loginBtn">دخول</button>
+    </div>
+  </section>
+
+  <!-- ============ LIST ============ -->
+  <section id="listView" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:0">
+    <header>
+      <div class="mark"></div>
+      <div class="ttl"><h1>رسايل الدعم</h1><span id="hdrSub">جاري التحميل…</span></div>
+      <button class="hbtn" id="refreshBtn" title="تحديث">⟳</button>
+      <button class="hbtn" id="logoutBtn" title="خروج">⎋</button>
+    </header>
+    <div id="filters">
+      <button class="chip on" data-f="">الكل</button>
+      <button class="chip" data-f="open">مفتوحة</button>
+      <button class="chip" data-f="answered">تم الرد</button>
+      <button class="chip" data-f="closed">مغلقة</button>
+    </div>
+    <div id="threads"></div>
+  </section>
+
+  <!-- ============ CONVERSATION ============ -->
+  <section id="convView" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:0">
+    <header>
+      <button class="hbtn" id="backBtn">→</button>
+      <div class="ttl"><h1 id="convName">—</h1><span id="convMeta">—</span></div>
+    </header>
+    <div id="convWrap">
+      <div id="convHead">
+        <div class="info"><b id="convSubject">—</b><span id="convCat">—</span></div>
+        <div class="actions" id="statusActions"></div>
+      </div>
+      <div id="msgs"></div>
+      <div class="closedNote hidden" id="closedNote">المحادثة مغلقة — رسالة جديدة من المستخدم هتفتحها تاني</div>
+      <div id="composer">
+        <button class="hbtn" id="attBtn" title="صورة" style="width:48px;height:48px;border-radius:16px">📎</button>
+        <textarea id="replyBox" rows="1" placeholder="اكتب ردك…"></textarea>
+        <button id="sendBtn"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M3 11.5 21 3l-6.5 18-2.7-7.8L3 11.5z" fill="#fff"/></svg></button>
+      </div>
+      <input type="file" id="attInput" accept="image/png,image/jpeg,image/webp" class="hidden">
+    </div>
+  </section>
+
+  <div id="toast"></div>
+  <div id="lb" class="lightbox hidden"><img id="lbImg"></div>
+</div>
+
+<script>
+'use strict';
+/* ================= config ================= */
+const SUPA_URL = 'https://vmtnazyuwprcuhhcghzj.supabase.co';
+const SUPA_KEY = 'sb_publishable_b4XScIAZFDYtrZM6a1kvxw_1-GBUho7';
+const DEMO = new URLSearchParams(location.search).has('demo');
+const BUCKET = 'support-attachments';
+const POLL_MS = 15000;
+
+const CATS = {complaint:'شكوى', suggestion:'اقتراح', question:'سؤال', other:'أخرى'};
+const STATUS = {open:['مفتوحة','open'], answered:['تم الرد','answered'], closed:['مغلقة','closed']};
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+
+let sb = null, me = null, filter = '', threads = [], cur = null, pollT = null, pendingAtt = null;
+
+/* ================= demo data ================= */
+const DEMO_THREADS = [
+ {id:'d1', user_id:'u1', username:'lola_gamal', display_name:'لولا', category:'complaint', subject:'مش قادرة أسحب البيري', status:'open', last_message_at:new Date(Date.now()-6*60000).toISOString(), unread_for_support:true},
+ {id:'d2', user_id:'u2', username:'mero_22', display_name:'ميرو', category:'suggestion', subject:'اقتراح: غرفة مسابقات أسبوعية', status:'answered', last_message_at:new Date(Date.now()-2*3600000).toISOString(), unread_for_support:false},
+ {id:'d3', user_id:'u3', username:'king_ahmed', display_name:'أحمد', category:'question', subject:'إزاي أبقى وكيل؟', status:'closed', last_message_at:new Date(Date.now()-26*3600000).toISOString(), unread_for_support:false},
+ {id:'d4', user_id:'u4', username:'soso', display_name:'سوسن', category:'other', subject:'شكراً على التطبيق الجميل ❤', status:'open', last_message_at:new Date(Date.now()-3*3600000).toISOString(), unread_for_support:true},
+];
+const DEMO_MSGS = {
+ d1:[{id:'m1',sender_id:'u1',from_support:false,body:'أهلاً، عندي 800 بيري وكل ما أدوس سحب يقولي حاول تاني. ممكن حل؟',created_at:new Date(Date.now()-20*60000).toISOString()},
+     {id:'m2',sender_id:'u1',from_support:false,body:'ده اسكرين من المشكلة',created_at:new Date(Date.now()-6*60000).toISOString()}],
+ d2:[{id:'m3',sender_id:'u2',from_support:false,body:'يا ريت تعملوا غرفة مسابقات أسبوعية بجوائز كوينز، هتجمع ناس كتير',created_at:new Date(Date.now()-30*3600000).toISOString()},
+     {id:'m4',sender_id:'a1',from_support:true,body:'فكرة حلوة جداً يا ميرو 👌 وصلناها للإدارة وهتكون ضمن التحديث الجاي إن شاء الله. متابعين معاك.',created_at:new Date(Date.now()-2*3600000).toISOString()}],
+ d3:[{id:'m5',sender_id:'u3',from_support:false,body:'عايز أبقى وكيل في التطبيق، إيه الشروط؟',created_at:new Date(Date.now()-28*3600000).toISOString()},
+     {id:'m6',sender_id:'a1',from_support:true,body:'أهلاً بيك يا أحمد. الوكالة بتتفتح من جوه التطبيق من صفحة الوكالات، وأي حد يقدر يقدم. بالتوفيق 🌟',created_at:new Date(Date.now()-26*3600000).toISOString()}],
+ d4:[{id:'m7',sender_id:'u4',from_support:false,body:'شكراً على التطبيق الجميل ❤ الربح حقيقي والدعم محترم',created_at:new Date(Date.now()-3*3600000).toISOString()}],
+};
+
+/* ================= helpers ================= */
+function toast(t,ms=2600){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms)}
+function esc(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function ago(iso){const d=(Date.now()-new Date(iso).getTime())/1000;
+ if(d<60)return 'دلوقتي'; if(d<3600)return Math.floor(d/60)+' د';
+ if(d<86400)return Math.floor(d/3600)+' س'; const dd=Math.floor(d/86400); return dd===1?'أمس':dd+' يوم'}
+function clock(iso){const d=new Date(iso);return d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' · '+d.toLocaleDateString('ar-EG',{day:'numeric',month:'short'})}
+function prog(on){$('#topProg').style.display=on?'block':'none'}
+function initial(n){return (n||'؟').trim().charAt(0)}
+
+/* ================= api ================= */
+async function api(fn,args){
+  if(DEMO) return demoApi(fn,args);
+  const {data,error} = await sb.rpc(fn,args||{});
+  if(error) throw error;
+  return data;
+}
+async function demoApi(fn,args){
+  await new Promise(r=>setTimeout(r,250));
+  if(fn==='support_list_threads'){let t=[...DEMO_THREADS];if(args&&args.p_status)t=t.filter(x=>x.status===args.p_status);
+    return t.sort((a,b)=>(b.unread_for_support-a.unread_for_support)||(new Date(b.last_message_at)-new Date(a.last_message_at)));}
+  if(fn==='support_thread_messages'){const t=DEMO_THREADS.find(x=>x.id===args.p_thread);t.unread_for_support=false;return DEMO_MSGS[args.p_thread]||[];}
+  if(fn==='support_send_message'){const m={id:'m'+Date.now(),sender_id:'me',from_support:true,body:args.p_body,created_at:new Date().toISOString()};
+    DEMO_MSGS[args.p_thread].push(m);const t=DEMO_THREADS.find(x=>x.id===args.p_thread);t.status='answered';return m.id;}
+  if(fn==='support_set_status'){DEMO_THREADS.find(x=>x.id===args.p_thread).status=args.p_status;return null;}
+  return null;
+}
+
+/* ================= auth ================= */
+async function boot(){
+  setTimeout(()=>$('#splash').classList.add('fade'),1400);
+  const pv=new URLSearchParams(location.search).get('view');
+  if(DEMO){
+    me={id:'demo'};
+    if(pv==='login'){showLogin();return;}
+    showList();
+    if(pv==='conv'){await loadThreads();openConv(DEMO_THREADS[0]);}
+    return;
+  }
+  sb = supabase.createClient(SUPA_URL,SUPA_KEY);
+  const {data:{session}} = await sb.auth.getSession();
+  if(session){me=session.user;showList();}
+  else showLogin();
+  sb.auth.onAuthStateChange((ev,s)=>{if(!s && !DEMO){stopPoll();showLogin();}});
+}
+function showLogin(){$('#login').classList.remove('hidden');$('#listView').classList.add('hidden');$('#convView').classList.add('hidden')}
+$('#loginBtn').onclick=async()=>{
+  const em=$('#em').value.trim(),pw=$('#pw').value;
+  $('#loginErr').textContent='';if(!em||!pw){$('#loginErr').textContent='اكتب البريد وكلمة السر';return;}
+  $('#loginBtn').disabled=true;$('#loginBtn').textContent='جاري الدخول…';
+  try{
+    const {data,error}=await sb.auth.signInWithPassword({email:em,password:pw});
+    if(error)throw error;
+    me=data.user;
+    try{await api('support_list_threads',{p_status:null});}catch(e){
+      await sb.auth.signOut();me=null;throw new Error('not_staff');}
+    showList();
+  }catch(e){
+    $('#loginErr').textContent = e.message==='not_staff' ? 'الحساب ده مش من فريق الدعم' : 'بيانات الدخول غلط';
+  }finally{$('#loginBtn').disabled=false;$('#loginBtn').textContent='دخول';}
+};
+$('#logoutBtn').onclick=async()=>{stopPoll();if(!DEMO)await sb.auth.signOut();me=null;showLogin();};
+
+/* ================= threads list ================= */
+function showList(){$('#login').classList.add('hidden');$('#convView').classList.add('hidden');$('#listView').classList.remove('hidden');loadThreads();startPoll();}
+function startPoll(){stopPoll();pollT=setInterval(()=>{if(!$('#listView').classList.contains('hidden'))loadThreads(true);else if(cur)loadMsgs(true);},POLL_MS);}
+function stopPoll(){clearInterval(pollT)}
+
+async function loadThreads(silent){
+  if(!silent)prog(true);
+  try{
+    threads = await api('support_list_threads',{p_status:filter||null}) || [];
+    renderThreads();
+    const un = threads.filter(t=>t.unread_for_support).length;
+    $('#hdrSub').textContent = un ? un+' محادثة محتاجة رد' : 'مفيش محادثات مستنية';
+  }catch(e){if(!silent)toast('مشكلة في التحميل — اسحب للتحديث');}
+  prog(false);
+}
+function renderThreads(){
+  const box=$('#threads');box.innerHTML='';
+  if(!threads.length){box.innerHTML='<div class="empty"><img src="assets/foxs.webp"><b>مفيش محادثات هنا</b><span>أول ما حد يكلم الدعم هيظهر هنا</span></div>';return;}
+  for(const t of threads){
+    const nm=t.display_name||t.username||'مستخدم';
+    const el=document.createElement('div');
+    el.className='thread'+(t.unread_for_support?' unread':'');
+    el.innerHTML=`<div class="ava">${esc(initial(nm))}</div>
+      <div class="mid"><div class="nm">${esc(nm)} <span class="cat">${CATS[t.category]||''}</span></div>
+      <div class="sub">${esc(t.subject||'بدون عنوان')}</div></div>
+      <div class="side"><span class="tm">${ago(t.last_message_at)}</span><span class="st ${STATUS[t.status][1]}">${STATUS[t.status][0]}</span></div>
+      ${t.unread_for_support?'<span class="uread">جديد</span>':''}`;
+    el.onclick=()=>openConv(t);
+    box.appendChild(el);
+  }
+}
+$('#refreshBtn').onclick=()=>loadThreads();
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');
+  filter=c.dataset.f;loadThreads();
+});
+
+/* ================= conversation ================= */
+async function openConv(t){
+  cur=t;pendingAtt=null;
+  $('#listView').classList.add('hidden');$('#convView').classList.remove('hidden');
+  $('#convName').textContent=t.display_name||t.username||'مستخدم';
+  $('#convMeta').textContent='@'+(t.username||'user');
+  $('#convSubject').textContent=t.subject||'بدون عنوان';
+  $('#convCat').textContent=CATS[t.category]||'';
+  renderStatusActions();renderClosedState();
+  $('#msgs').innerHTML='';await loadMsgs();loadThreads(true);
+}
+$('#backBtn').onclick=()=>{cur=null;$('#convView').classList.add('hidden');$('#listView').classList.remove('hidden');loadThreads();};
+
+function renderStatusActions(){
+  const box=$('#statusActions');box.innerHTML='';
+  if(cur.status!=='closed'){
+    const b=document.createElement('button');b.className='abtn close';b.textContent='إغلاق';
+    b.onclick=async()=>{await api('support_set_status',{p_thread:cur.id,p_status:'closed'});cur.status='closed';renderStatusActions();renderClosedState();toast('اتقفلت');loadThreads(true);};
+    box.appendChild(b);
+  }else{
+    const b=document.createElement('button');b.className='abtn reopen';b.textContent='فتح تاني';
+    b.onclick=async()=>{await api('support_set_status',{p_thread:cur.id,p_status:'open'});cur.status='open';renderStatusActions();renderClosedState();toast('اتفتحت');loadThreads(true);};
+    box.appendChild(b);
+  }
+}
+function renderClosedState(){$('#closedNote').classList.toggle('hidden',cur.status!=='closed');}
+
+async function loadMsgs(silent){
+  if(!cur)return;
+  try{
+    const msgs=await api('support_thread_messages',{p_thread:cur.id})||[];
+    const box=$('#msgs');const wasBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+    box.innerHTML='';
+    for(const m of msgs){
+      const el=document.createElement('div');
+      el.className='msg '+(m.from_support?'sup':'user');
+      let att='';
+      if(m.attachment_path) att=`<img class="att" data-path="${esc(m.attachment_path)}" alt="مرفق">`;
+      el.innerHTML=`<span class="who">${m.from_support?'الدعم':esc(cur.display_name||cur.username||'المستخدم')}</span>${esc(m.body)}${att}<span class="tm2">${clock(m.created_at)}</span>`;
+      box.appendChild(el);
+      const img=el.querySelector('img.att');
+      if(img){loadSigned(img);img.onclick=()=>{$('#lbImg').src=img.src;$('#lb').classList.remove('hidden');};}
+    }
+    if(wasBottom||!silent)box.scrollTop=box.scrollHeight;
+    if(cur.unread_for_support){cur.unread_for_support=false;}
+  }catch(e){if(!silent)toast('مشكلة في تحميل الرسايل');}
+}
+async function loadSigned(img){
+  if(DEMO){img.src='assets/berry.webp';return;}
+  try{const {data}=await sb.storage.from(BUCKET).createSignedUrl(img.dataset.path,300);if(data)img.src=data.signedUrl;}catch(e){}
+}
+$('#lb').onclick=()=>$('#lb').classList.add('hidden');
+
+/* send */
+const replyBox=$('#replyBox');
+replyBox.addEventListener('input',()=>{replyBox.style.height='auto';replyBox.style.height=Math.min(replyBox.scrollHeight,110)+'px';});
+$('#attBtn').onclick=()=>$('#attInput').click();
+$('#attInput').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(f.size>5*1024*1024){toast('الصورة أكبر من 5 ميجا');return;}
+  pendingAtt=f;toast('✓ '+f.name+' — هتتبعت مع الرسالة');
+};
+$('#sendBtn').onclick=sendReply;
+async function sendReply(){
+  const body=replyBox.value.trim();
+  if(!body&&!pendingAtt){return;}
+  if(!cur)return;
+  $('#sendBtn').disabled=true;
+  try{
+    let path=null;
+    if(pendingAtt&&!DEMO){
+      const ext=(pendingAtt.name.split('.').pop()||'png').toLowerCase();
+      path=me.id+'/'+cur.id+'/'+Date.now()+'.'+ext;
+      const {error}=await sb.storage.from(BUCKET).upload(path,pendingAtt,{contentType:pendingAtt.type});
+      if(error)throw error;
+    }
+    await api('support_send_message',{p_thread:cur.id,p_body:body,p_attachment_path:path});
+    replyBox.value='';replyBox.style.height='auto';pendingAtt=null;$('#attInput').value='';
+    if(cur.status!=='answered'){cur.status='answered';renderStatusActions();renderClosedState();}
+    await loadMsgs();loadThreads(true);
+  }catch(e){toast('الرد مبعتش — حاول تاني');}
+  $('#sendBtn').disabled=false;
+}
+
+boot();
+</script>
+</body>
+</html>
